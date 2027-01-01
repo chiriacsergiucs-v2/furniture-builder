@@ -42,10 +42,8 @@ Moved from `CLAUDE.md`. Section names in _italics_ are headings there or in the 
   Also `break-ui`, `composition-patterns`, `emil-design-eng`, `expo-animation`, `expo-design-system`,
   `expo-native-ui`, `fixing-motion-performance`, `improve-animations`, `kb-mobile-accessibility`, `mobile-native`,
   `react-native-skills`, `supabase`, `supabase-postgres-best-practices` and `web-design-guidelines`.
-- `.claude/agents/` — subagents from the MIT-licensed `maslennikov-ig/claude-code-orchestrator-kit`, by area (health,
-  testing, development, database, documentation, infrastructure, meta, research), and `ecc/` — 14 `ecc-*` agents adapted from
-  the MIT-licensed `affaan-m/everything-claude-code` (user 2026-11-26, N383), and `reps/` — 15 agents copied from
-  `chiriacsergiucs-v2/REPS` with their licences (user 2026-12-23: "get all the agents from reps"); see _Orchestration_
+- `.claude/agents/` — the `ai-config` skeleton agents, plus the health, debugger and TypeScript agents that skills call
+  (from `maslennikov-ig/claude-code-orchestrator-kit` and `chiriacsergiucs-v2/REPS`, MIT); see _Orchestration_.
 - `.github/workflows/ci.yml` — CI; the source of truth for what "passing" means.
   `deploy.yml` publishes `main` to GitHub Pages. `deploy-assistant.yml` changes the live backend: after CI passes on `main`,
   it deploys the assistant function when it changed since the last recorded deployment and its two repository secrets

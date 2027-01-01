@@ -39,9 +39,7 @@ if (files.length === 0) process.exit(0);
 
 // Everything a verdict depends on: the commit, the changed files' bytes, and whether tools are there.
 const hash = createHash('sha256').update(git('rev-parse', 'HEAD') + changed);
-hash.update(
-  ['biome', 'prettier', 'eslint', 'oxlint', 'tsc'].map((name) => existsSync(bin(name))).join(),
-);
+hash.update(['biome', 'prettier', 'eslint', 'oxlint', 'tsc'].map((name) => existsSync(bin(name))).join());
 for (const file of files) {
   try {
     hash.update(readFileSync(path.join(root, file)));
