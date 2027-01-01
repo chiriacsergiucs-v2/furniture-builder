@@ -10,51 +10,6 @@
       "sha256": "8ed27772f4430d6e3815599b849c1b6e59088671133ef67e9b1be4acef2b75da",
       "src": "skeleton/core/agents/LICENSE-voltagent"
     },
-    ".claude/agents/build-error-resolver.md": {
-      "pack": "core",
-      "sha256": "acc9e14df59dd28d00f966b3a6cf0d9aeeda7e8a9ab7f1bc442466c0219c35ec",
-      "src": "skeleton/core/agents/build-error-resolver.md"
-    },
-    ".claude/agents/code-reviewer.md": {
-      "pack": "core",
-      "sha256": "9dd23be23d65f18126e10f7680fc1eb2576ec54a427d076ff2f870bd0bafd5d2",
-      "src": "skeleton/core/agents/code-reviewer.md"
-    },
-    ".claude/agents/database-reviewer.md": {
-      "pack": "supabase",
-      "sha256": "945c107dea01ca74e3e9bc3a5841e79e744673e8f14697e88cf1cfd9c01a1cc5",
-      "src": "skeleton/packs/supabase/agents/database-reviewer.md"
-    },
-    ".claude/agents/planner.md": {
-      "pack": "core",
-      "sha256": "63aba865206bac9cb5887542fb01b97656e7701faff98e091aa77057ba9860bc",
-      "src": "skeleton/core/agents/planner.md"
-    },
-    ".claude/agents/pr-test-analyzer.md": {
-      "pack": "core",
-      "sha256": "5432aaf7e5fcb0813ac21828382971cc00f17d56ee95eac6d0ce180fc5d58016",
-      "src": "skeleton/core/agents/pr-test-analyzer.md"
-    },
-    ".claude/agents/react-reviewer.md": {
-      "pack": "react-web",
-      "sha256": "17d0286b4f101e27b818cad026a6bfc1f9fd3e7f9b52c8414e6ea2a05481995a",
-      "src": "skeleton/packs/react-web/agents/react-reviewer.md"
-    },
-    ".claude/agents/security-reviewer.md": {
-      "pack": "core",
-      "sha256": "813e4062bed5f42ab25dd02a0070f682058ffe9508198fcfdbb2c31296f93b7b",
-      "src": "skeleton/core/agents/security-reviewer.md"
-    },
-    ".claude/agents/silent-failure-hunter.md": {
-      "pack": "core",
-      "sha256": "e5e2094c6f50cc515a77376331c78e4955d5ff16c7a0e5d8f6edec692b7ebd8d",
-      "src": "skeleton/core/agents/silent-failure-hunter.md"
-    },
-    ".claude/agents/ux-microcopy-reviewer.md": {
-      "pack": "core",
-      "sha256": "01b9cc9abeff4fde4983f5ce588fd2f2d33267aad73e59648f0d941a2d105a9d",
-      "src": "skeleton/core/agents/ux-microcopy-reviewer.md"
-    },
     ".claude/hooks/cloud-bootstrap.sh": {
       "pack": "core",
       "sha256": "959d7e4e791cfb709d6b43d6583a21ee65e4b223ed678f2fefb4f6f6017cd7bc",

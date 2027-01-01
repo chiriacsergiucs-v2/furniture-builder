@@ -69,6 +69,18 @@ After a change to `src/android`, `android/` or `packages/android-bridge` (CI: `a
 Never run `pnpm regress` or `pnpm browser:*` unless the user asks. Before a geometry, catalog or visible change, or
 when asked for one of them, read `docs/wiki/checks-and-hooks.md` (fuzz, `catalog:docs`, find-it, regress, capture).
 
+## Session cost (user 2027-01-01: "Lets fix the high usage causes first"; incident: run 9, PR #586)
+
+- **Browser scripts:** while fixing, run only the changed areas (`pnpm regress <word>`). The full set runs once, on the
+  final code, in the `Regress` workflow (`.github/workflows/regress.yml`, six parallel parts, started by hand); run it
+  in the sandbox only when the workflow cannot be started.
+- **No polling:** never `sleep` and re-read a log. Start a long command in the background and wait for its completion
+  notification.
+- **Test phase:** in a long run, hand the test phase to a fresh session or subagent with a short brief (branch, changed
+  files, checks), so the large context is not re-read at every check.
+- **Audits:** the whole codebase is audited once a month or when the user asks; other audit runs cover the files changed
+  since the last audit.
+
 ## Verify before done
 
 Run these before saying work is done: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`,

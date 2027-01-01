@@ -4,6 +4,7 @@
 //   pnpm regress move-to ar           only scripts whose path contains one of the words
 //   pnpm regress --no-build           reuse the existing dist/
 //   pnpm regress --jobs=2             run two scripts at a time (default 1; timing-sensitive scripts are safest alone)
+//   pnpm regress --shard=2/6          run the second of six equal parts (used by .github/workflows/regress.yml)
 //   pnpm regress --list               print the scripts and stop
 // Every failing check is printed the moment its script reports it (`  x <script>: <check>`) and appended to
 // `regress-report/failures.txt`, so you can start fixing while the run goes on. Logs, `failures.txt` and `summary.json`
@@ -42,6 +43,13 @@ const flags = new Set(args.filter((a) => a.startsWith('--')));
 const words = args.filter((a) => !a.startsWith('--'));
 const jobs = Math.max(1, Number([...flags].find((f) => f.startsWith('--jobs='))?.slice(7)) || 1);
 
+const shardArg = [...flags].find((f) => f.startsWith('--shard='))?.slice(8);
+const [shard, shards] = (shardArg ?? '1/1').split('/').map(Number);
+if (!(Number.isInteger(shard) && Number.isInteger(shards) && shard >= 1 && shard <= shards)) {
+  console.error(`--shard wants <part>/<parts>, such as 2/6; got ${shardArg}`);
+  process.exit(2);
+}
+
 /** Every browser script: `tools/<area>/find-it*.mjs`, sorted by path. */
 function scripts() {
   const found = [];
@@ -51,7 +59,10 @@ function scripts() {
       if (/^find-it.*\.mjs$/.test(f)) found.push(join('tools', area.name, f));
     }
   }
-  return found.sort().filter((p) => words.length === 0 || words.some((w) => p.includes(w)));
+  return found
+    .sort()
+    .filter((p) => words.length === 0 || words.some((w) => p.includes(w)))
+    .filter((_, i) => i % shards === shard - 1);
 }
 
 /** The test backend a script's header asks for (`VITE_SUPABASE_URL=… VITE_SUPABASE_ANON_KEY=…`), or null. */
