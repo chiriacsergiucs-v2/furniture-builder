@@ -1,7 +1,7 @@
 /** Russian text for editors (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_editors = {
-  'This layout failed its own check and is not shown. Check the sheet size, trim, saw cut and part sizes of this board.':
-    'Этот раскрой не прошёл собственную проверку и не показан. Проверьте размер листа, обрезку, пропил и размеры деталей этой плиты.',
+  'This layout failed its own check and is not shown. Check the sheet size, leftover sizes, trim, saw cut and part sizes of this board.':
+    'Этот раскрой не прошёл собственную проверку и не показан. Проверьте размер листа, размеры остатков, обрезку, пропил и размеры деталей этой плиты.',
   'Technical details': 'Технические подробности',
   'The sheet layout could not run in this browser. Update the browser or try another one.':
     'Раскрой не может работать в этом браузере. Обновите браузер или откройте приложение в другом.',

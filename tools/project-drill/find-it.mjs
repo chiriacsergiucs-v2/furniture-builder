@@ -52,7 +52,7 @@ for (const width of [1280, 390]) {
   await dlg.getByRole('button', { name: 'Create project' }).click();
   await page.locator('main.work').waitFor({ state: 'visible' });
   await sheet(true);
-  await page.getByRole('button', { name: 'Add a piece', exact: true }).click();
+  await page.getByRole('button', { name: 'Add a piece', exact: true }).first().click();
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Sideboard');
   await pickCatalogRow(dlg);
   await dlg.waitFor({ state: 'detached' }).catch(() => {});

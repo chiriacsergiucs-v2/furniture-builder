@@ -63,7 +63,7 @@ for (const width of widths) {
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   /** "Add a piece" sits in the side panel; on a phone that panel is a sheet opened from its peek bar. */
   const openAdd = async () => {
-    const add = btn('Add a piece');
+    const add = btn('Add a piece').first();
     if (!(await add.isVisible().catch(() => false))) await page.locator('.sheet-peek').click();
     await click(add);
   };

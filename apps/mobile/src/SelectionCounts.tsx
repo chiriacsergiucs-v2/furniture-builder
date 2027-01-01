@@ -15,6 +15,7 @@ import type { Product } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { confirm } from './projectFields';
 import { themed } from './theme';
+import { useAnnounceChange } from './useAnnounce';
 
 /** One line naming what is selected, as the web app's sheet row (ADR-079). */
 export function selectionName(product: Product, id: Selection): string {
@@ -25,6 +26,17 @@ export function selectionName(product: Product, id: Selection): string {
   return placed(
     spacePlace(found.root, found.space.id),
     found.space.kind === 'split' ? t('Divided space') : spaceKindLabel(found.space),
+  );
+}
+
+/** One count, said when a press changes it. */
+function CountValue({ name, value }: { name: string; value: number }) {
+  const { styles } = useTheme();
+  useAnnounceChange(`${name}: ${value}`);
+  return (
+    <Text accessibilityLiveRegion="polite" style={styles.value}>
+      {value}
+    </Text>
   );
 }
 
@@ -64,9 +76,7 @@ export function QuickCounts(props: {
             disabled={r.value <= r.min}
             onPress={() => fewer(r.key, r.target)}
           />
-          <Text accessibilityLiveRegion="polite" style={styles.value}>
-            {r.value}
-          </Text>
+          <CountValue name={r.label} value={r.value} />
           <Button
             label="+"
             name={t('More: {name}', { name: r.label })}

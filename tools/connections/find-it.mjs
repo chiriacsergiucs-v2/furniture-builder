@@ -68,7 +68,7 @@ for (const width of [1440, 390]) {
     await sheet(true);
     const all = side.getByRole('button', { name: /^All pieces \(\d+\)$/ });
     if (await all.isVisible().catch(() => false)) await click(all);
-    await click(btn('Add a piece'));
+    await click(btn('Add a piece').first());
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(search);
     await pickCatalogRow(dlg, row);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});

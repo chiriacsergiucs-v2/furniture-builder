@@ -4,6 +4,9 @@ dist-android
 dist-online
 dev-dist
 *.local
+.env
+.env.*
+!.env.android
 .DS_Store
 coverage
 test-results

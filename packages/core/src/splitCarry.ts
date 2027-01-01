@@ -68,7 +68,7 @@ function splitBindings<B extends Bound>(
 ): Pair<B[]> | null {
   const out: Pair<B[]> = [[], []];
   const inside = cut.interiors.map((s) => new Set(spaceIds(s)));
-  const whole = cut.vertical ? ['height', 'depth', 'mountHeight'] : ['depth'];
+  const whole = cut.vertical ? ['height', 'depth', 'mountHeight'] : ['width', 'depth'];
   for (const b of list ?? []) {
     const m = SPLIT_TARGET.exec(b.target);
     if (!m) {

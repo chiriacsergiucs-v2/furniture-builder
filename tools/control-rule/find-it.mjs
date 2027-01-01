@@ -295,7 +295,7 @@ for (const width of [1280, 390]) {
   await state('Project, Compose (empty)');
   const addPiece = async (search, name) => {
     await sheet(true);
-    await page.getByRole('button', { name: 'Add a piece', exact: true }).click();
+    await page.getByRole('button', { name: 'Add a piece', exact: true }).first().click();
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(search);
     await dlg.getByRole('button', { name }).first().click();
     await dlg.waitFor({ state: 'detached' }).catch(() => {});

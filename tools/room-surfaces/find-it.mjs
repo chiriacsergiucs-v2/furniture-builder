@@ -130,7 +130,7 @@ for (const width of [1280, 390]) {
   await click(btn('Create project'));
   await page.locator('main.work').waitFor({ state: 'visible' });
   await sheet(true);
-  await click(btn('Add a piece'));
+  await click(btn('Add a piece').first());
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Sideboard');
   await pickCatalogRow(dlg);
   await dlg.waitFor({ state: 'detached' }).catch(() => {});
@@ -297,7 +297,7 @@ for (const width of [1280, 390]) {
 
   // 4. A 3D model from My 3D models, Placed › On a piece; dragged on the plan it is lifted onto the floor.
   await roomMode(page, false); // Add a piece is back with Room mode off (N474)
-  await click(btn('Add a piece'));
+  await click(btn('Add a piece').first());
   const importBtn = dlg.getByRole('button', { name: 'Import 3D model' });
   await importBtn.scrollIntoViewIfNeeded();
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), importBtn.click()]);

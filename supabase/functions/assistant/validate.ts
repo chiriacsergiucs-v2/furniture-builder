@@ -127,6 +127,9 @@ const MAX_DOCUMENT_CHARS = 560_000;
 const MAX_SELECTED = 2000;
 const MAX_ID_CHARS = 100;
 const MAX_ACTIONS = 300;
+// The app's whole catalog is about 21,000 characters. The descriptions are the caller's own text and go to the
+// model, so their total is capped too.
+const MAX_ACTIONS_CHARS = 60_000;
 const MAX_ARGS = 30;
 const MAX_ENUM = 50;
 const MAX_NAME_CHARS = 60;
@@ -232,6 +235,7 @@ export function checkedRequest(body: unknown): AssistantRequest | null {
       })),
     });
   }
+  if (JSON.stringify(kept).length > MAX_ACTIONS_CHARS) return null;
   return {
     message,
     // An empty turn (a plan with no summary) is left out: the model API does not take it.

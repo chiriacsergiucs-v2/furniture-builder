@@ -34,6 +34,7 @@ import { commit, setLinkAll, type Change } from './projectEdit';
 import { confirm, useProjectTheme } from './projectFields';
 import { Fold } from './SettingsFields';
 import { SaveTemplateForm } from './TemplateForms';
+import { useAnnounce } from './useAnnounce';
 
 export const LINK_ALL_KEY = 'link-all-off';
 
@@ -52,6 +53,7 @@ export function ProjectPieceActions(props: Props) {
   const [replacing, setReplacing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [said, setSaid] = useState<string>();
+  useAnnounce(said ?? '');
   const name = tr(item.design.name);
   const set = item.set;
 

@@ -69,7 +69,7 @@ import {
   type Sphere,
 } from './scene3d';
 import { themed } from './theme';
-import { useAnnounce } from './useAnnounce';
+import { useAnnounce, useAnnounceChange } from './useAnnounce';
 import { coreRay, handleAt, heightAt, hitBoard, wallAt } from './view3d';
 
 /** A finger moving less than this is a tap. */
@@ -303,6 +303,12 @@ export default function ProjectView3D(props: {
                 })
             : '';
   useAnnounce(message.text, message);
+  useAnnounceChange(note);
+  const picked3d = selected
+    ? t('Picked: {name}', { name: tr(selected.name) })
+    : t('Nothing is picked yet.');
+  const pickedText = `${picked3d}${item && sel !== undefined ? ` · ${selectionName(item.design.product, sel)}` : ''}`;
+  useAnnounceChange(pickedText);
 
   const apply = (c: Edit): boolean => {
     setMessage({ text: c.ok ? (c.note ?? '') : '' });
@@ -751,10 +757,7 @@ export default function ProjectView3D(props: {
         ) : (
           <>
             <Text accessibilityLiveRegion="polite" style={styles.note}>
-              {selected
-                ? t('Picked: {name}', { name: tr(selected.name) })
-                : t('Nothing is picked yet.')}
-              {item && sel !== undefined ? ` · ${selectionName(item.design.product, sel)}` : ''}
+              {pickedText}
             </Text>
             <View style={styles.row}>
               <Button label={t('Previous piece')} onPress={() => cycle(-1)} />

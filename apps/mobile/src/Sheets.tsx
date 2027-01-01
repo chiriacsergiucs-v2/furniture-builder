@@ -176,7 +176,7 @@ export function Board(props: {
         <>
           <ErrorText>
             {t(
-              'This layout failed its own check and is not shown. Check the sheet size, trim, saw cut and part sizes of this board.',
+              'This layout failed its own check and is not shown. Check the sheet size, leftover sizes, trim, saw cut and part sizes of this board.',
             )}
           </ErrorText>
           <Text style={styles.note}>

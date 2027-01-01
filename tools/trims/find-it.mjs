@@ -42,6 +42,7 @@ for (const width of [375, 390, 1280, 1440]) {
     await click(
       page
         .getByRole('button', { name: 'Add a piece', exact: true })
+        .first()
         .filter({ visible: true })
         .first(),
     );

@@ -63,7 +63,7 @@ for (const width of [1280, 390]) {
     await toCompose();
     await sheet(true);
     await allPieces();
-    await click(btn('Add a piece'));
+    await click(btn('Add a piece').first());
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(search);
     await pickCatalogRow(dlg, row);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});

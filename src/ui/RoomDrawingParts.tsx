@@ -269,6 +269,12 @@ export function WallHandle({
   } | null>(null);
   const [by, setBy] = useState<number | null>(null);
   const [why, setWhy] = useState<string | null>(null);
+  // A refusal belongs to the wall it was made on: selecting another wall drops it.
+  const [whyWall, setWhyWall] = useState(wall);
+  if (whyWall !== wall) {
+    setWhyWall(wall);
+    setWhy(null);
+  }
   /** How far the arrow keys have moved this wall; void once anything else changes the room. */
   const [keyed, setKeyed] = useState<{ room?: Room; wall: number; mm: number } | null>(null);
   const nudged = keyed && keyed.room === room && keyed.wall === wall ? keyed.mm : null;

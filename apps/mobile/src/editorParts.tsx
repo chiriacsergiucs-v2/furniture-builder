@@ -7,6 +7,7 @@ import type { Change } from './projectEdit';
 import { Button } from './Button';
 import type { Edit } from './edit';
 import { themed } from './theme';
+import { useAnnounceChange } from './useAnnounce';
 
 /**
  * How a panel edits the design. `run` is for buttons: a field still being typed is applied first, and `make` gets the
@@ -58,6 +59,7 @@ export function Stepper(props: {
   onStep: (delta: 1 | -1) => void;
 }) {
   const styles = useEditorStyles();
+  useAnnounceChange(props.spoken);
   return (
     <View style={styles.row}>
       <Text style={styles.noun}>{props.label}</Text>

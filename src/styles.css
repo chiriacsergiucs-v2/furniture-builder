@@ -997,6 +997,7 @@ select {
 }
 
 .alert {
+  overflow-wrap: anywhere;
   margin: 0;
   padding: var(--s-2) var(--s-3);
   border-left: 3px solid;
@@ -1326,6 +1327,8 @@ td.note {
   border-bottom: 1px solid var(--line-2);
 }
 .dialog > header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--fs-xl);
 }
 .dialog .close {
@@ -1385,6 +1388,7 @@ td.note {
   width: min(440px, calc(100vw - 32px));
 }
 .confirm-msg {
+  overflow-wrap: anywhere;
   margin: 0;
   display: flex;
   gap: var(--s-2);
@@ -6724,6 +6728,7 @@ p > .info-tip {
 }
 .version-row > span:first-child,
 .style-row > span:nth-child(2) {
+  overflow-wrap: anywhere;
   flex: 1;
   min-width: 0;
   display: grid;

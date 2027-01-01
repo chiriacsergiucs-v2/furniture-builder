@@ -174,7 +174,7 @@ async function open(width) {
       }),
     );
   const addPiece = async (query) => {
-    await btn('Add a piece').click();
+    await btn('Add a piece').first().click();
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(query);
     await pickCatalogRow(dlg);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});

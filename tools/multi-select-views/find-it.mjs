@@ -68,7 +68,7 @@ for (const width of [1440, 390]) {
   await page.locator('main.work').waitFor({ state: 'visible' });
   for (const q of ['Base cabinet', 'Wall cabinet']) {
     await sheet(true);
-    await btn('Add a piece').click();
+    await btn('Add a piece').first().click();
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(q);
     await catalogRows(dlg)
       .nth(q === 'Wall cabinet' ? 1 : 0)

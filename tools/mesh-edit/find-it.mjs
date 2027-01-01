@@ -133,7 +133,7 @@ for (const width of [1280, 390]) {
     .getByRole('button', { name: 'Create project', exact: true })
     .click();
   await page.locator('main.work').waitFor({ state: 'visible' });
-  const add = page.getByRole('button', { name: 'Add a piece', exact: true });
+  const add = page.getByRole('button', { name: 'Add a piece', exact: true }).first();
   if (!(await add.isVisible().catch(() => false))) await page.locator('.sheet-peek').click();
   await click(add);
   const lib = page.getByRole('dialog', { name: 'Add a piece' });

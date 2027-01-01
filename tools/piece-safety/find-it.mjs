@@ -287,7 +287,7 @@ for (const width of widths) {
   try {
     want(3);
     await sheet(true);
-    await click(btn('Add a piece'));
+    await click(btn('Add a piece').first());
     await click(dlg.getByRole('button', { name: /New piece, step by step/ }));
     const wiz = page.getByRole('dialog', { name: 'New piece' });
     await wiz.getByRole('radio', { name: /Cabinet \(closed box\)/ }).click();
@@ -667,7 +667,7 @@ for (const width of widths) {
     await sheet(false);
     await compose();
     await sheet(true);
-    await click(btn('Add a piece'));
+    await click(btn('Add a piece').first());
     const importBtn = dlg.getByRole('button', { name: 'Import 3D model' });
     await importBtn.scrollIntoViewIfNeeded();
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), click(importBtn)]);

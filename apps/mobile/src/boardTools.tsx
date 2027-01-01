@@ -8,6 +8,7 @@ import type { V3 } from '@furniture-builder/core/shape';
 import type { Panel } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { themed } from './theme';
+import { useAnnounce } from './useAnnounce';
 
 export function useBoardView(scope: string) {
   const [view, setView] = useState<{
@@ -101,24 +102,27 @@ export function BoardButtons({ view }: { view: BoardView }) {
 export function CornerButtons({ view, panels }: { view: BoardView; panels: readonly Panel[] }) {
   const { styles } = useStyles();
   const at = view.aimed(panels);
+  const said = at
+    ? t('Board {i} of {m}: {name}. Corner {n} of {count} at x {x}, y {y}, z {z} mm', {
+        i: at.at + 1,
+        m: at.boards,
+        name: tr(at.panel.label),
+        n: at.corner + 1,
+        count: at.corners.length,
+        x: at.point[0],
+        y: at.point[1],
+        z: at.point[2],
+      })
+    : '';
+  useAnnounce(said);
   if (!at) return null;
-  const [x, y, z] = at.point;
   const board = (by: number) => view.aim(panels[(at.at + by + at.boards) % at.boards]!.id, 0);
   const corner = (by: number) =>
     view.aim(at.panel.id, (at.corner + by + at.corners.length) % at.corners.length);
   return (
     <>
       <Text accessibilityLiveRegion="polite" style={styles.note}>
-        {t('Board {i} of {m}: {name}. Corner {n} of {count} at x {x}, y {y}, z {z} mm', {
-          i: at.at + 1,
-          m: at.boards,
-          name: tr(at.panel.label),
-          n: at.corner + 1,
-          count: at.corners.length,
-          x,
-          y,
-          z,
-        })}
+        {said}
       </Text>
       <View style={styles.row}>
         <Button label={t('Previous board')} onPress={() => board(-1)} />

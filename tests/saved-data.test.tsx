@@ -2,9 +2,10 @@
 import 'fake-indexeddb/auto';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { db, saveDesign, setSetting } from '../src/persist/db';
 import { templates } from '@furniture-builder/core/design';
+import { useAccount } from '../src/store/accountStore';
 import { BackupReminder, DeviceOnlyNotice, SavedDataPanel } from '../src/ui/SavedData';
 
 // ADR-133, ADR-140, ADR-141: the Saved data panel, the device-only notice and the reminder, with the browser's storage
@@ -67,5 +68,29 @@ describe('device-only notice and reminder (ADR-140, ADR-141)', () => {
     expect(await screen.findByText('Last backup: 40 days ago.')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Later' }));
     expect(screen.queryByText(/Last backup/)).toBeNull();
+  });
+});
+
+describe('a backup that leaves another account’s items out (ADR-142)', () => {
+  it('says how many are not in the download and how to include them', async () => {
+    stubStorage(true);
+    const theirs = templates[0].create();
+    await saveDesign(theirs);
+    useAccount.setState({ hidden: new Set([`designs:${theirs.id}`]) });
+    URL.createObjectURL = () => 'blob:zip';
+    URL.revokeObjectURL = () => {};
+    const clicked = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    try {
+      render(<SavedDataPanel />);
+      await userEvent.click(await screen.findByRole('button', { name: 'Download backup (.zip)' }));
+      expect(
+        await screen.findByText(
+          'Not in this download: 1 item linked to an account that is not signed in. Sign in to that account to include them.',
+        ),
+      ).toBeTruthy();
+    } finally {
+      clicked.mockRestore();
+      useAccount.setState({ hidden: new Set() });
+    }
   });
 });

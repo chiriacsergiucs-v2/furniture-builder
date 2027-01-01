@@ -428,6 +428,7 @@ export const ru_project = {
   // The connection ticks on the plan and the room front view, hidden from screen readers (ADR-224).
   'Connection ticks': 'Отметки соединений',
   'Move a wall by a whole number of mm.': 'Сдвигайте стену на целое число мм.',
+  'A wall cannot move past the other walls.': 'Стену нельзя переместить за другие стены.',
   '{name} would be left before the start of its wall. Move it first.':
     '{name}: элемент оказался бы перед началом своей стены. Сначала передвиньте его.',
   'Split inside the wall: a whole number of mm above 0 and below {len}.':

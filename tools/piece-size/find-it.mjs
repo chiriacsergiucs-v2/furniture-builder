@@ -133,7 +133,7 @@ for (const width of [1280, 390]) {
   // The editor remembers Build & Preview from step 5; pieces are added under Compose.
   await goCompose(page);
   await sheet(true);
-  await page.getByRole('button', { name: 'Add a piece', exact: true }).click();
+  await page.getByRole('button', { name: 'Add a piece', exact: true }).first().click();
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Sideboard');
   await pickCatalogRow(dlg);
   await dlg.waitFor({ state: 'detached' }).catch(() => {});

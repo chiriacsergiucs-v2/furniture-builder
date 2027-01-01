@@ -89,7 +89,7 @@ for (const width of widths) {
   await page.locator('dialog[open] input').fill(`Size ${width}`);
   await dlg.getByRole('button', { name: 'Create project' }).click();
   await page.locator('main.work').waitFor({ state: 'visible' });
-  const add = btn('Add a piece');
+  const add = btn('Add a piece').first();
   if (!(await add.isVisible().catch(() => false))) await page.locator('.sheet-peek').click();
   await click(add);
   const importBtn = dlg.getByRole('button', { name: 'Import 3D model' });

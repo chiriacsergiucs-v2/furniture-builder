@@ -123,7 +123,7 @@ for (const width of [1280, 390]) {
   };
   for (let i = 0; i < 2; i++) {
     await sheet(true);
-    await side.getByRole('button', { name: 'Add a piece', exact: true }).click();
+    await side.getByRole('button', { name: 'Add a piece', exact: true }).first().click();
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet, doors');
     await pickCatalogRow(dlg);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});

@@ -138,3 +138,17 @@ describe('splitting a piece into two', () => {
     expect(res.project.items).toEqual([locked]);
   });
 });
+
+describe('a fixed-shelf split and a width binding', () => {
+  it('keeps the width bound on both pieces, since a horizontal cut does not cut the width', () => {
+    const p = threeParts('y');
+    const item = p.items[0];
+    item.design.bindings = [{ target: 'width', expr: '1200' }];
+    const res = splitItem(p, item.id, 1);
+    expect(res.issues).toEqual([]);
+    for (const id of res.ids!)
+      expect(res.project.items.find((i) => i.id === id)!.design.bindings).toEqual([
+        { target: 'width', expr: '1200' },
+      ]);
+  });
+});

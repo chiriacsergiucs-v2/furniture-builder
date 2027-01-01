@@ -52,7 +52,7 @@ for (const width of [1280, 390]) {
   const sheet = (open) => setSheet(page, open);
   const addPiece = async (query) => {
     await sheet(true);
-    await click(btn('Add a piece'));
+    await click(btn('Add a piece').first());
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(query);
     await pickCatalogRow(dlg);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});

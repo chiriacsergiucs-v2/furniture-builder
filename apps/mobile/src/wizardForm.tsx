@@ -5,6 +5,7 @@ import { SvgXml } from 'react-native-svg';
 import { t } from '@furniture-builder/i18n';
 import { Button } from './Button';
 import { themed } from './theme';
+import { useAnnounceChange } from './useAnnounce';
 
 export function Head({ children }: { children: ReactNode }) {
   const { styles } = useForm();
@@ -161,6 +162,7 @@ export function Stepper(props: {
 }) {
   const { styles } = useForm();
   const name = props.name ?? props.label;
+  useAnnounceChange(`${name}: ${props.value}`);
   return (
     <View style={styles.stepper}>
       <Text style={[styles.label, styles.grow]}>{props.label}</Text>

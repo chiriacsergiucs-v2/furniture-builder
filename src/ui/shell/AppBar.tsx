@@ -83,7 +83,11 @@ function NameField() {
       key={inProject ? `p-${projectId}-${projectName}` : `${designId}-${designName}`}
       onBlur={(e) => {
         const v = e.target.value.trim();
-        if (!v) return;
+        // A name cannot be blank: show the stored one again.
+        if (!v) {
+          e.target.value = tr(inProject ? projectName : designName);
+          return;
+        }
         if (inProject) {
           if (v !== projectName && v !== tr(projectName))
             useDesign.getState().updateProject((p) => ({ ...p, name: v }));
