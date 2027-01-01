@@ -6,14 +6,13 @@ Furniture Builder. The rules themselves live in `docs/wiki/orchestration.md`; th
 
 ## 1. What you have
 
-| Piece               | Where                                | What it does                                                                  |
-| ------------------- | ------------------------------------ | ----------------------------------------------------------------------------- |
-| 19 subagents        | `.claude/agents/<area>/workers/*.md` | Specialists the main session delegates to (finders, fixers, testers, writers) |
-| 9 `ecc-*` agents    | `.claude/agents/ecc/*.md`            | Narrow reviewers and resolvers from everything-claude-code (section 8)        |
-| 5 health loops      | `.claude/skills/health-*/SKILL.md`   | Slash commands that run a finder → you choose → fixer → verify cycle          |
-| Shared loop         | `.claude/skills/health-bugs/loop.md` | The phases, rules and quality gate every health loop follows                  |
-| Orchestration rules | `docs/wiki/orchestration.md`         | Gather context → delegate with a full brief → verify                          |
-| Scratch output      | `.tmp/current/` (git-ignored)        | Reports, change logs and backups from the loops                               |
+| Piece               | Where                                | What it does                                                             |
+| ------------------- | ------------------------------------ | ------------------------------------------------------------------------ |
+| 21 subagents        | `.claude/agents/`                    | The `ai-config` skeleton agents and the ones a skill calls (section 4.1) |
+| 5 health loops      | `.claude/skills/health-*/SKILL.md`   | Slash commands that run a finder → you choose → fixer → verify cycle     |
+| Shared loop         | `.claude/skills/health-bugs/loop.md` | The phases, rules and quality gate every health loop follows             |
+| Orchestration rules | `docs/wiki/orchestration.md`         | Gather context → delegate with a full brief → verify                     |
+| Scratch output      | `.tmp/current/` (git-ignored)        | Reports, change logs and backups from the loops                          |
 
 **Mental model.** You talk to one Claude session: the _orchestrator_. It reads the code, decides whether a job is small
 enough to do itself, and otherwise hands it to a subagent with a written brief. The subagent works in its own context
@@ -103,7 +102,7 @@ session; the app's own network rule (ADR-002) is about the shipped app, not dev 
 You do not need a loop to use an agent. Name it in a normal request and the orchestrator briefs it, waits, and verifies:
 
 ```
-Use tdd-guide to add unit tests for packages/core/src/cutlist/group.ts. Cover empty input and one-part groups.
+Use the add-tests skill to add unit tests for packages/core/src/cutlist/group.ts. Cover empty input and one-part groups.
 ```
 
 ```
@@ -111,7 +110,7 @@ Ask debugger why the nesting test is slow on CI. Report only, no edits.
 ```
 
 ```
-Run ecc-a11y-architect on the More screen at 390 px. Report only.
+Run react-reviewer on the diff of this branch. Report only.
 ```
 
 Good habits:
@@ -124,19 +123,17 @@ Good habits:
 
 ### 4.1 Which agent for what
 
-| You want to…                          | Agent                                                       | Notes                                                                                  |
-| ------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Find the cause of a confusing failure | `debugger`                                                  | Pair with the `debug` skill, which owns the fix and regression test                    |
-| Write unit tests                      | `tdd-guide`                                                 | Vitest; the `add-tests` skill sets this repo's test conventions — mention it           |
-| Review a change                       | `code-reviewer`                                             | The `review` skill checks it against the ADR and hard rules; use both for a big change |
-| Check accessibility                   | `ecc-a11y-architect`                                        | WCAG; keyboard focus and contrast are hard rules here                                  |
-| Check phone layout                    | `mobile-responsiveness-tester` → `mobile-fixes-implementer` | No horizontal scroll at 390 px is a hard rule; browser runs only on request            |
-| Speed up load or rendering            | `performance-optimizer`                                     | The 3D viewer must stay lazy (ADR-014)                                                 |
-| Tighten TypeScript types              | `typescript-pro`                                            | Changes to `packages/core/src/types.ts` need an ADR                                    |
-| Write or fix docs                     | `technical-writer`                                          | Docs are English; ADR files follow `docs/adr/_template.md`                             |
-| Change CI or deploy                   | `deployment-engineer`                                       | GitHub Actions only; there is no Docker or server                                      |
-| Audit the Supabase backend            | `database-reviewer`, `database-architect`                   | `supabase/` only; schema or network changes need an ADR                                |
-| Make a new agent or skill             | `meta-agent-v3`, `skill-builder-v2`                         | New files land in `.claude/agents/` or `.claude/skills/`; list them in `docs/wiki/`    |
+| You want to…                          | Agent                                                         | Notes                                                                                  |
+| ------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Find the cause of a confusing failure | `debugger`                                                    | Pair with the `debug` skill, which owns the fix and regression test                    |
+| Plan a multi-file change              | `planner`                                                     | Read-only                                                                              |
+| Review a change                       | `code-reviewer`                                               | The `review` skill checks it against the ADR and hard rules; use both for a big change |
+| Review React, errors or test coverage | `react-reviewer`, `silent-failure-hunter`, `pr-test-analyzer` | Read-only                                                                              |
+| Review security                       | `security-reviewer`                                           | The `security-review` skill adds this repo's rules                                     |
+| Fix a red build                       | `build-error-resolver`                                        | Minimal diffs                                                                          |
+| Review interface text                 | `ux-microcopy-reviewer`                                       | Read-only; the translation rule still applies                                          |
+| Tighten TypeScript types              | `typescript-pro`                                              | Changes to `packages/core/src/types.ts` need an ADR                                    |
+| Audit the Supabase backend            | `database-reviewer`                                           | `supabase/` only; schema or network changes need an ADR                                |
 
 ## 5. Worked examples
 
@@ -173,16 +170,6 @@ The report lists each package with current → wanted → latest, licence and au
 security updates; a major upgrade of a stack package (React, TypeScript, Vite, Zustand, three, Dexie, vite-plugin-pwa)
 is asked separately, by name and version.
 
-### 5.4 Adding your own agent
-
-```
-Use meta-agent-v3 to create a catalog-checker agent that compares docs/catalog.md with the catalog data and reports
-drift. Report only, no edits.
-```
-
-The orchestrator reviews the new file, adds it to `docs/wiki/orchestration.md` 6, and a backlog row. Start a new
-session to load it.
-
 ## 6. What was left out of the kit, and why
 
 | Kit feature                  | Status here                                                                       |
@@ -205,30 +192,3 @@ session to load it.
 - **An agent's summary and the code disagree.** Trust the code. The orchestrator should already have caught it; if not,
   say "verify the files X changed" and it rereads them.
 - **Too many findings.** Narrow the scope (`/health-bugs packages/core/src/cutlist`) or choose only critical and high.
-
-## 8. Agents and skills from everything-claude-code
-
-A curated subset of the MIT-licensed [`affaan-m/everything-claude-code`](https://github.com/affaan-m/everything-claude-code)
-(commit `4adeee6`, licence in `.claude/agents/ecc/LICENSE`) sits beside the kit (user 2026-11-26, N383). Every file is
-prefixed `ecc-` so nothing shadows a kit agent or a repo skill, and each opens with an adaptation note: repo checks only,
-no `npx`, no network, no new dependency, no E2E suite, the hard rules of `CLAUDE.md`.
-
-| `ecc-*` agent                                                  | Use it for                                                   |
-| -------------------------------------------------------------- | ------------------------------------------------------------ |
-| `typescript-reviewer`, `react-reviewer`                        | Language and hook review of a diff                           |
-| `silent-failure-hunter`                                        | Swallowed errors and silent fallbacks (ADR-008)              |
-| `type-design-analyzer`, `comment-analyzer`, `pr-test-analyzer` | Types, comment rot, test coverage of a pull request          |
-| `build-error-resolver`                                         | Red `pnpm typecheck` or `pnpm build`, minimal diffs          |
-| `code-simplifier`                                              | Clarity pass on recently changed code (no refactor, ADR-016) |
-| `a11y-architect`                                               | Accessibility review (WCAG)                                  |
-
-The eight `ecc-*` skills imported with these agents were removed (skill review 2026-12-30: other-stack or uninstalled
-library guidance). `react-best-practices` and `fixing-accessibility` in `.claude/skills/` replace the performance and
-accessibility ones.
-
-Not imported: the other 58 agents and 320 skills (other stacks or domains), ECC's hooks (they would collide with
-`.claude/settings.json`), commands, rules, MCP configs and installer. To add one more, copy it from the upstream repo
-with the `ecc-` prefix and the same adaptation note, and list it here and in the `maker` skill.
-
-Example brief: "Run `ecc-silent-failure-hunter` and `ecc-react-reviewer` in parallel on the diff of this branch; report
-file:line findings only, edit nothing."

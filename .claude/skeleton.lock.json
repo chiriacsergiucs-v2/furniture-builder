@@ -10,10 +10,40 @@
       "sha256": "8ed27772f4430d6e3815599b849c1b6e59088671133ef67e9b1be4acef2b75da",
       "src": "skeleton/core/agents/LICENSE-voltagent"
     },
+    ".claude/agents/build-error-resolver.md": {
+      "pack": "core",
+      "sha256": "acc9e14df59dd28d00f966b3a6cf0d9aeeda7e8a9ab7f1bc442466c0219c35ec",
+      "src": "skeleton/core/agents/build-error-resolver.md"
+    },
     ".claude/agents/planner.md": {
       "pack": "core",
       "sha256": "63aba865206bac9cb5887542fb01b97656e7701faff98e091aa77057ba9860bc",
       "src": "skeleton/core/agents/planner.md"
+    },
+    ".claude/agents/pr-test-analyzer.md": {
+      "pack": "core",
+      "sha256": "5432aaf7e5fcb0813ac21828382971cc00f17d56ee95eac6d0ce180fc5d58016",
+      "src": "skeleton/core/agents/pr-test-analyzer.md"
+    },
+    ".claude/agents/react-reviewer.md": {
+      "pack": "react-web",
+      "sha256": "17d0286b4f101e27b818cad026a6bfc1f9fd3e7f9b52c8414e6ea2a05481995a",
+      "src": "skeleton/packs/react-web/agents/react-reviewer.md"
+    },
+    ".claude/agents/security-reviewer.md": {
+      "pack": "core",
+      "sha256": "813e4062bed5f42ab25dd02a0070f682058ffe9508198fcfdbb2c31296f93b7b",
+      "src": "skeleton/core/agents/security-reviewer.md"
+    },
+    ".claude/agents/silent-failure-hunter.md": {
+      "pack": "core",
+      "sha256": "e5e2094c6f50cc515a77376331c78e4955d5ff16c7a0e5d8f6edec692b7ebd8d",
+      "src": "skeleton/core/agents/silent-failure-hunter.md"
+    },
+    ".claude/agents/ux-microcopy-reviewer.md": {
+      "pack": "core",
+      "sha256": "01b9cc9abeff4fde4983f5ce588fd2f2d33267aad73e59648f0d941a2d105a9d",
+      "src": "skeleton/core/agents/ux-microcopy-reviewer.md"
     },
     ".claude/hooks/cloud-bootstrap.sh": {
       "pack": "core",
@@ -52,7 +82,7 @@
     },
     ".claude/hooks/stop-check.mjs": {
       "pack": "core",
-      "sha256": "5a712bc0130aad3315d6ab5683246cb9c37ea9c650a4bba8cd6df9d2d9cb84d9",
+      "sha256": "ca828bd45b2b9d5ea983dea7e7dea30870c902f63d0f5b17dae6a89d25353752",
       "src": "skeleton/core/hooks/stop-check.mjs"
     },
     ".claude/skeleton/CLAUDE.adr.md": {
@@ -62,7 +92,7 @@
     },
     ".claude/skeleton/CLAUDE.core.md": {
       "pack": "core",
-      "sha256": "b7a3fe1c296c7dcabd0c26d99e71641b3c7bfeaba6587a4f165e4d4a23aea6cb",
+      "sha256": "e33cafe9f97858f36d9b5f2006f624f3d0b0d900fb53a5ec4b9a901878fee83d",
       "src": "skeleton/core/CLAUDE.md"
     },
     ".claude/skeleton/CLAUDE.expo.md": {
@@ -1366,16 +1396,10 @@
       "src": "skeleton/packs/react-web/skills/web-design-guidelines/references/command.md"
     }
   },
-  "hub_commit": "33562397a43e5cfedf452f28519593ad13a6b61b",
+  "hub_commit": "fea99feb01d0560bee7e05d7dca868f6977e11b5",
   "overrides": [
-    ".claude/agents/build-error-resolver.md",
     ".claude/agents/code-reviewer.md",
     ".claude/agents/database-reviewer.md",
-    ".claude/agents/pr-test-analyzer.md",
-    ".claude/agents/react-reviewer.md",
-    ".claude/agents/security-reviewer.md",
-    ".claude/agents/silent-failure-hunter.md",
-    ".claude/agents/ux-microcopy-reviewer.md",
     ".claude/skills/add-tests/SKILL.md",
     ".claude/skills/build/SKILL.md",
     ".claude/skills/cleanup-sweep/SKILL.md",
@@ -1399,7 +1423,7 @@
   ],
   "packs": {
     "adr": "1.0.0",
-    "core": "1.3.0",
+    "core": "1.5.0",
     "expo": "1.0.0",
     "react-web": "1.0.0",
     "supabase": "1.0.0"

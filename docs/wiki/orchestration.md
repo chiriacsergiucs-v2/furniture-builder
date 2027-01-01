@@ -18,15 +18,11 @@ and verifies the result itself (how-to: `docs/orchestration-tutorial.md`). These
 5. **Track progress** with the task tools: one task per step, marked done only after verification.
 6. **Pick the agent by task:** `bug-hunter`/`bug-fixer`, `security-scanner`/`vulnerability-fixer`,
    `dependency-auditor`/`dependency-updater`, `dead-code-hunter`/`dead-code-remover`, `reuse-hunter`/`reuse-fixer`
-   (through the `health-*` skills, which show the report and fix only the priorities the user approves);
-   `tdd-guide` (tests), `debugger`, `mobile-responsiveness-tester`/`mobile-fixes-implementer`,
-   `performance-optimizer`, `code-reviewer`, `typescript-pro`, `technical-writer`, `planner` (read-only plan before a multi-file change), `deployment-engineer` (GitHub
-   Actions), `database-architect`/`database-reviewer` (`supabase/` only), `meta-agent-v3` and `skill-builder-v2` (new
-   agents and skills). Narrow reviews come from the `ecc-*` agents: `ecc-typescript-reviewer`, `ecc-react-reviewer`,
-   `ecc-silent-failure-hunter`, `ecc-type-design-analyzer`, `ecc-pr-test-analyzer`, `ecc-comment-analyzer`,
-   `ecc-code-simplifier`, `ecc-build-error-resolver`, `ecc-a11y-architect`. One agent per task kind (user 2027-01-01:
-   "remove the ones that do the same task but are less efficient"; duplicates came from the 2026-12-30 ai-config sync).
-   An `ecc-*` agent runs only when delegated by name.
+   (through the `health-*` skills, which show the report and fix only the priorities the user approves); `debugger`,
+   `typescript-pro`, and the `ai-config` skeleton's `planner` (read-only plan before a multi-file change),
+   `code-reviewer`, `pr-test-analyzer`, `react-reviewer`, `silent-failure-hunter`, `security-reviewer`,
+   `build-error-resolver`, `database-reviewer` (`supabase/` only) and `ux-microcopy-reviewer`. The set is the skeleton
+   plus the agents a skill calls (user 2027-01-01: "Feel free to remove the other ones").
 7. **Not adopted from the kit:** the library-first rule (new dependencies follow _Engineering conventions_), `/push`
    after every task (pushes follow _Git_), Beads and Gastown tracking (the backlog and gaps ledgers are the trackers),
    SpecKit (ADRs cover specs) and the kit's MCP configuration.
