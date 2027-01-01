@@ -217,9 +217,10 @@ function ModalDialog({
     <dialog
       ref={ref}
       className={`dialog ${wide ? 'wide' : ''}`}
-      // A dialog opened from inside this one (a product picker, ADR-161) closes only itself.
+      // A dialog opened from inside this one (a product picker, ADR-161) closes only itself. A close the owner asked
+      // for (`open` already false) is not asked again: a close guard would question answers it has just used.
       onClose={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget && open) onClose();
       }}
       // Esc asks the owner to close (`open` → false), so a close guard (ADR-191) sees it like the × button.
       onCancel={(e) => {

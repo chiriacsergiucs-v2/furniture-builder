@@ -215,9 +215,11 @@ for (const width of [1440, 375]) {
   check(
     width,
     'saved: project listed under "Choose a project" after reload',
-    // The list is read from the device after Home renders: wait for it.
+    // The list is read from the device after Home renders: wait for it. The closed ⋯ More menu's head and the
+    // hidden editor also carry the name, so only a visible one counts.
     await page
       .getByText(`Verify ${width}`)
+      .filter({ visible: true })
       .first()
       .waitFor({ state: 'visible', timeout: 5000 })
       .then(
@@ -244,7 +246,10 @@ for (const width of [1440, 375]) {
   await page.keyboard.press('Escape');
   await dlg.waitFor({ state: 'detached' }).catch(() => {});
   await moreMenu.click();
-  const items = (await page.locator('.menu-items').innerText()).replace(/\n/g, ' ');
+  const items = (await page.locator('details.menu.more .menu-items').innerText()).replace(
+    /\n/g,
+    ' ',
+  );
   check(
     width,
     'pro bridge: SVG drawing, Fusion 360 script and design file in More → Files',

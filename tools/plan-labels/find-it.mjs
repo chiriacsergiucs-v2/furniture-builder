@@ -2,11 +2,13 @@
 //   bash tools/mobile-middle/with-preview.sh 'node tools/plan-labels/find-it.mjs "$URL" out'
 // From the bare app it creates a project, adds two base cabinets and a desk, opens the plan and checks, at 1280 and 390 px,
 // that every piece label drawn on the plan is at least 11 CSS px high (the live site drew 3 px at 390 px), and at 1280 px
-// that "Desk with pedestal" is on the plan, at 390 px too (G-709, the taller phone plan), with no horizontal page scroll.
+// that "Desk with pedestal" is on the plan, at 390 px too (G-709, the taller phone plan, with the phone sheet closed: above
+// the half-open sheet the plan is half as wide, G-735), with no horizontal page scroll.
 // A 600 mm cabinet's name cannot fit at 11 px on a 390 px plan of a 2.6 m run whatever its height (G-712). A label that does not fit its piece at 11 px is not drawn (user pick
 // 2026-12-09, "Floor + hide overflow"). Writes `<out dir>/plan-labels-<w>.png`. Exit 1 when any check fails.
 import { mkdirSync } from 'node:fs';
 import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
+import { setSheet } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -52,6 +54,21 @@ for (const w of [1280, 390]) {
       .click()
       .catch(() => {});
     await page.waitForTimeout(800);
+    if (w === 390) {
+      // G-735: above the half-open sheet the plan and the front view sit side by side, so the plan is half as wide and
+      // a name that does not fit at the floor is hidden; what is drawn there still meets the floor.
+      const heights = await page
+        .locator('figure.plan svg .plan-piece text')
+        .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+      check(
+        w,
+        `every plan label above the half-open sheet at least ${FLOOR} px high`,
+        heights.every((h) => h >= FLOOR),
+        JSON.stringify(heights),
+      );
+      // G-709's taller stacked plan is what shows with the sheet closed.
+      await setSheet(page, false, 800);
+    }
     const labels = await page
       .locator('figure.plan svg .plan-piece text')
       .evaluateAll((els) =>

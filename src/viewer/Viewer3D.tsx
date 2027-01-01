@@ -338,6 +338,8 @@ export default function Viewer3D({
     <>
       <Canvas
         className="three-canvas"
+        // The stage colour behind a frame that leaves the background transparent (the occlusion pass).
+        style={{ background: bg }}
         tabIndex={0}
         role="group"
         aria-label={t('3D view. Arrow keys turn it, plus and minus zoom')}

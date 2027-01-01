@@ -571,11 +571,15 @@ export function Occlusion() {
   // Priority 1 takes over drawing from the default renderer. In AR the composer's passes would draw through the XR
   // camera into its own targets and show nothing, so AR draws the scene directly.
   // A drag measured slow (orbiting.ts) skips the occlusion pass: it costs most of the frame on a phone.
-  useFrame(
-    () =>
-      gl.xr.isPresenting || orbitSkipsOcclusion() ? gl.render(scene, camera) : composer.render(),
-    1,
-  );
+  useFrame((frame) => {
+    if (gl.xr.isPresenting || orbitSkipsOcclusion()) return gl.render(scene, camera);
+    // The pass darkens every pixel with no board behind it almost to black, so the background stays out of it: the
+    // composed frame is transparent there and the canvas's own CSS colour shows.
+    const background = frame.scene.background;
+    frame.scene.background = null;
+    composer.render();
+    frame.scene.background = background;
+  }, 1);
   return null;
 }
 

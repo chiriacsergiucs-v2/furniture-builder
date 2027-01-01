@@ -80,7 +80,12 @@ const audit = (page, scope) =>
               parseFloat(getComputedStyle(t.parentElement).lineHeight) ||
               parseFloat(getComputedStyle(t.parentElement).fontSize) * 1.2;
             const b = range.getBoundingClientRect();
-            if (tops.size > 1 || b.height > lh * 1.5)
+            // The sheet's title may take two lines (audit B10): what is shown is measured, not the clamped text.
+            const two = t.parentElement.closest('.sheet-peek > span');
+            const wrapped = two
+              ? two.getBoundingClientRect().height > lh * 2.5
+              : tops.size > 1 || b.height > lh * 1.5;
+            if (wrapped)
               wraps.push(
                 `"${t.textContent.trim().slice(0, 40)}" in ${tag(e)} ${Math.round(r.width)}×${Math.round(r.height)}: ${tops.size} lines, ${Math.round(b.height)} px for line height ${Math.round(lh)}`,
               );

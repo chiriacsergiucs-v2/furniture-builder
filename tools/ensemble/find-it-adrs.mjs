@@ -289,13 +289,14 @@ for (const width of [1440, 375]) {
   await closeDialog();
   const doorRows = (await partsCsv()).split('\n').filter((l) => /: Ușă/.test(l));
   // Piece names are printed in the print language, Romanian by default (ADR-212).
-  const baseDoors = doorRows.filter((l) => /^Corp bază/.test(l));
-  const wardrobeDoors = doorRows.filter((l) => /^Dulap de haine/.test(l));
+  // The CSV quotes a part name that holds a comma, so a row may start with a quote.
+  const baseDoors = doorRows.filter((l) => /^"?Corp bază/.test(l));
+  const wardrobeDoors = doorRows.filter((l) => /^"?Dulap de haine/.test(l));
   // The CSV names boards in the print language (Romanian by default, ADR-157), not as the English Board option does,
   // so the board column is compared with the rows from before the change.
   const boardOf = (l) => l.split(';')[1];
-  const baseBefore = before.filter((l) => /^Corp bază/.test(l)).map(boardOf);
-  const wardrobeBefore = before.filter((l) => /^Dulap de haine/.test(l)).map(boardOf);
+  const baseBefore = before.filter((l) => /^"?Corp bază/.test(l)).map(boardOf);
+  const wardrobeBefore = before.filter((l) => /^"?Dulap de haine/.test(l)).map(boardOf);
   const chosen = baseDoors.length ? boardOf(baseDoors[0]) : '';
   check(
     width,
@@ -310,7 +311,7 @@ for (const width of [1440, 375]) {
     'ADR-055 Parts CSV: the wardrobe doors (not in the run) are not',
     wardrobeDoors.length > 0 &&
       wardrobeDoors.every((l, i) => boardOf(l) !== chosen && boardOf(l) === wardrobeBefore[i]),
-    wardrobeDoors.join(' | '),
+    wardrobeDoors.join(' | ') || `no wardrobe door rows; all: ${doorRows.join(' | ')}`,
   );
 
   // ADR-057: a wardrobe turned to face the run, 300 mm away → cannot open fully (warning, export allowed).

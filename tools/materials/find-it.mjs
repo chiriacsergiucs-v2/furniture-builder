@@ -132,6 +132,14 @@ for (const width of [1440, 375]) {
     await p.getByRole('radio', { name: '3D' }).click();
     await p.waitForTimeout(1500);
   };
+  /** Reload and, when the app opens on Projects, open the saved piece again. */
+  const reopen = async () => {
+    await page.reload();
+    const home = page.getByRole('button', { name: 'New single piece' });
+    if (await home.isVisible().catch(() => false))
+      await page.locator('.row-btn').filter({ hasNotText: 'Mobila' }).first().click();
+    await page.locator('main.work').waitFor({ state: 'visible' });
+  };
   const showFront = async () => {
     if (phone) await goCompose(page);
     // The phone Editor place has the 3D/2D switch too and keeps the last view (ADR-241): pick 2D at every width.
@@ -413,6 +421,9 @@ for (const width of [1440, 375]) {
   await page.waitForTimeout(1500);
   await closeDialog();
   await page.waitForTimeout(1200); // autosave
+  // Clean up keeps what Undo can bring back (MoreMenu `cleanUp`); a reload ends the undo history, so the replaced
+  // picture is unused only after it.
+  await reopen();
   await (await moreMenu()).getByRole('button', { name: /Clean up unused pictures/ }).click();
   const confirmDlg = page
     .locator('dialog[open]')
@@ -438,16 +449,7 @@ for (const width of [1440, 375]) {
   );
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
-  await page.reload();
-  if (
-    await page
-      .getByRole('button', { name: 'New single piece' })
-      .isVisible()
-      .catch(() => false)
-  ) {
-    await page.locator('.row-btn').filter({ hasNotText: 'Mobila' }).first().click();
-  }
-  await page.locator('main.work').waitFor({ state: 'visible' });
+  await reopen();
   await show3d();
   const kept = await canvasShare();
   check(

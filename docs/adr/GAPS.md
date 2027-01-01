@@ -1689,15 +1689,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Should the ring turn a group about its centre?
 - Suggested pick: Leave it until asked (estimate: effort +4%, value +2%)
 
-### G-782: CLAUDE.md layout paths are out of date
-
-- Status: Open
-- Origin: Audit run 7
-- Missing: CLAUDE.md layout section and ADR trigger still name src/core (now packages/core/src), omit the core package and apps/mobile, and list drawingZoom.ts in src/shared; its Language section names src/ui/info/features.ts (now packages/core/src/features.ts)
-- Request: Not a quote: found by the run's architecture audit
-- Questions: Update CLAUDE.md? Editing it needs your request
-- Suggested pick: Yes, paths only
-
 ### G-783: Split and Merge do not keep catalog metadata or connections
 
 - Status: Open
@@ -1734,15 +1725,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: 2026-12-30 security review of PR 579; rest after N687 (#584, merged)
-- Missing: on main (N687): a signed-out start hides linked items from lists and the .zip download; their pictures leave the .zip too (N689). The folder backup still holds them
+- Missing: on main (N687): a signed-out start hides linked items from lists and the .zip download; their pictures leave the .zip too (N689). The folder backup still holds them (run 9, N690: a reload no longer reopens such a piece)
 - Request: Fix the sweep's Must bugs
 - Questions: Should a signed-out device hide items linked to any account, as right after sign-out?
 - Suggested pick: open
 - Work: Low
 - Impact: Medium
 - Necessity: Medium
-- Issue: initAccount never calls refreshHidden when signed out (ADR-142)
-- Fix: Refresh hidden on every initAccount path and before import or export
+- Issue: the folder backup writes every saved row (ADR-142)
+- Fix: Leave hidden rows out of the folder backup, if the owner wants that
 
 ### G-787: Share record reads have no daily budget
 
@@ -1767,18 +1758,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Low
 - Necessity: Low
-
-### G-789: A wall can be moved through the opposite wall
-
-- Status: Open
-- Origin: test writer, N689
-- Missing: moveWall (packages/core/src/roomEdit.ts) accepts a wall moved past the opposite wall: a 3000x2000 room with wall 0 moved 4000 commits a mirrored outline
-- Request: Not a quote: found while testing
-- Questions: Refuse the move with a reason, or allow the flipped room?
-- Suggested pick: Refuse with a reason
-- Work: Low
-- Impact: Medium
-- Necessity: Medium
 
 ### G-790: Project settle chain is written three times
 

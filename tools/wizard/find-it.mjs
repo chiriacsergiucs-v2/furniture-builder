@@ -1,6 +1,8 @@
 // Find-it acceptance for the New-piece wizard (CLAUDE.md R3, ADR-044–046), run against a production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/wizard/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
-// Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
+// Starts from the bare app at each width and finds everything by visible text. The wizard is one form (ADR-310; the
+// stepper was deleted, N637): sections instead of steps, a jump list instead of Next, the commit button in the footer.
+// Not part of `pnpm test`.
 import {
   launchBrowser,
   previewUrl,
@@ -39,8 +41,12 @@ for (const width of [1440, 375]) {
   const errors = trackErrors(page);
   const wizard = page.locator('dialog[open]');
   const cardLabels = () => wizard.locator('.wz-card-label').allInnerTexts();
-  /** A step in the wizard's steps rail, by its visible label. */
+  /** A section in the wizard's jump list, by its visible label. */
   const rail = (label) => wizard.locator('.steps .lbl').getByText(label, { exact: true });
+  /** A section of the form, by its heading. */
+  const section = (name) => wizard.getByRole('region', { name, exact: true });
+  /** The section the jump list marks as the current one. */
+  const current = () => wizard.locator('.steps [aria-current="step"] .lbl').innerText();
   const shot = (name) => page.screenshot({ path: `${out}/wizard-${name}-${width}.png` });
   await page.goto(url);
   // The app starts on Home (N38); the editor is one visible tab away.
@@ -62,7 +68,12 @@ for (const width of [1440, 375]) {
       await page.getByRole('link', { name: /Catalog/ }).click();
       await page.getByRole('button', { name: 'New piece', exact: true }).click();
     }
-    return wizard.getByRole('heading', { name: 'New piece' }).isVisible();
+    // The wizard loads on demand the first time: wait for it before reading it.
+    const heading = wizard.getByRole('heading', { name: 'New piece' });
+    return heading.waitFor({ timeout: 10000 }).then(
+      () => true,
+      () => false,
+    );
   };
 
   for (const [n, t] of TYPES.entries()) {
@@ -89,18 +100,20 @@ for (const width of [1440, 375]) {
       `${t.label}: wizard opens (${via === 'new' ? 'New → New piece, step by step' : 'Catalog → New piece'})`,
       await openWizard(via),
     );
-    // The type comes first (G-059, 2026-10-26), then the size; the suggestion cards sit on the Type step.
+    // The type comes first (G-059, 2026-10-26), then the size; the suggestion cards sit in the Type section.
+    const headings = await wizard.locator('.wz-section h3').allInnerTexts();
     check(
       width,
-      `${t.label}: the wizard opens on the Type step`,
-      (await wizard.locator('.steps [aria-current="step"] .lbl').innerText()) === 'Type',
+      `${t.label}: the wizard opens on the Type section`,
+      headings.join(' · ') === 'Type · Checks',
+      headings.join(' · '),
     );
     await wizard.getByRole('radio', { name: new RegExp(t.label.replace(/[()]/g, '\\$&')) }).click();
-    await wizard.getByRole('button', { name: 'Next' }).click();
+    await rail('Size').click();
     const name = `Find-it ${t.label.split(' ')[0]} ${width}`;
-    await wizard.getByLabel('Name').fill(name);
+    await wizard.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
     if (t.label === 'Bed')
-      // A bed is sized from its mattress (on the Bed step): with the type chosen first, Size asks no width.
+      // A bed is sized from its mattress (in the Bed section): with the type chosen first, Size asks no width.
       check(
         width,
         'Bed: Size asks the headboard height, not a width',
@@ -176,10 +189,11 @@ for (const width of [1440, 375]) {
         .first();
       const picked = await pick.locator('.wz-card-label').innerText();
       await pick.getByRole('button', { name: /^Use this: / }).click();
-      const at = await wizard.locator('.steps [aria-current="step"] .lbl').innerText();
+      await page.waitForTimeout(150);
+      const at = await current();
       check(
         width,
-        `${t.label}: "Use this" moves on to the next open step`,
+        `${t.label}: "Use this" moves on to the next open section`,
         at !== 'Type',
         `"${picked}" → ${at}`,
       );
@@ -194,10 +208,14 @@ for (const width of [1440, 375]) {
         );
         await shot('3-contents');
         await rail('Doors').click();
-        const later = await cardLabels();
+        // A later section's cards open on request (ADR-310).
+        const doors = section('Doors');
+        await doors.getByRole('button', { name: 'Suggestions for this step' }).click();
+        await doors.locator('.wz-card-label').first().waitFor();
+        const later = await doors.locator('.wz-card-label').allInnerTexts();
         check(
           width,
-          'cards on a later step (Doors)',
+          'cards on a later section (Doors)',
           later.length >= 2,
           later.slice(0, 4).join(' / '),
         );
@@ -207,24 +225,20 @@ for (const width of [1440, 375]) {
         check(
           width,
           'table card filled the frame step',
-          (await wizard.getByRole('radio', { name: 'Slats' }).getAttribute('aria-checked')) ===
-            'true',
+          (await wizard
+            .getByRole('radio', { name: 'Slats', exact: true })
+            .getAttribute('aria-checked')) === 'true',
         );
       }
     } else {
       await wizard.getByRole('button', { name: 'Continue by hand' }).click();
     }
 
-    // Walk to Review with Next.
-    for (
-      let k = 0;
-      k < 8 && !(await wizard.getByRole('button', { name: 'Create piece' }).isVisible());
-      k++
-    )
-      await wizard.getByRole('button', { name: 'Next' }).click();
+    // The Checks section, last in the form, holds the answers, problems and parts.
+    await rail('Checks').click();
     check(
       width,
-      `${t.label}: Review shows parts and checks`,
+      `${t.label}: the Checks section shows parts and checks`,
       (await wizard.getByRole('region', { name: 'Parts' }).isVisible()) &&
         (await wizard.getByRole('region', { name: 'Checks' }).isVisible()),
     );
@@ -237,13 +251,13 @@ for (const width of [1440, 375]) {
       await wizard.getByLabel(/^Depth/).blur();
       check(
         width,
-        'out-of-range depth shows a problem on the step',
-        await wizard
+        'out-of-range depth shows a problem in its section',
+        await section('Size')
           .getByText(/Depth must be a whole number from 150 to 900 mm/)
           .first()
           .isVisible(),
       );
-      await rail('Review').click();
+      await rail('Checks').click();
       check(
         width,
         'error blocks "Create piece"',
@@ -252,7 +266,7 @@ for (const width of [1440, 375]) {
       await rail('Size').click();
       await wizard.getByLabel(/^Depth/).fill('450');
       await wizard.getByLabel(/^Depth/).blur();
-      await rail('Review').click();
+      await rail('Checks').click();
     }
     await wizard.getByRole('button', { name: 'Create piece' }).click();
     await page.waitForTimeout(400);
@@ -320,7 +334,7 @@ for (const width of [1440, 375]) {
   if (width > 500) await shot('8-reopen');
   await rail('Dividers').click();
   await wizard.getByRole('button', { name: 'More vertical dividers' }).click();
-  await rail('Review').click();
+  await rail('Checks').click();
   await wizard.getByRole('button', { name: 'Update piece' }).click();
   await page.waitForTimeout(500);
   check(

@@ -24,6 +24,17 @@ for (const width of [1280, 390]) {
     page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
   await page.goto(url);
+  // "Back to the editor" (checked at the end) shows only with a design open (ADR-120, ADR-211), so one is made first.
+  await page.getByRole('button', { name: 'New single piece' }).click();
+  await page
+    .locator('dialog[open]')
+    .getByRole('list', { name: 'Start from' })
+    .getByRole('button')
+    .first()
+    .click();
+  await page.locator('main.work').waitFor({ state: 'visible' });
+  if (await page.getByRole('dialog', { name: 'Getting started' }).isVisible())
+    await page.getByRole('button', { name: 'Skip', exact: true }).click();
   // The Gaps page is reached from the Information page since the More menu was trimmed (backlog N463,
   // src/ui/shell/MoreMenu.tsx: "The Gaps page (ADR-101) is reached from the Information page").
   await page.locator('summary[aria-label="More"]').click();

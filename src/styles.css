@@ -3428,7 +3428,8 @@ ul.items {
 .catalog-page > .alert,
 .catalog-page [role='tabpanel'] > .alert,
 .catalog-page .family {
-  scroll-margin-top: 64px;
+  /* Below the sticky search and room chips. */
+  scroll-margin-top: 104px;
 }
 .group-more {
   display: grid;
@@ -7658,6 +7659,16 @@ fieldset.group-locked {
     padding-bottom: 0;
   }
   /* The Checks chip in the peek row (ADR-287): it shrinks before the peek text's 44 px and the project actions. */
+  .sheet-peek-row .peek-results {
+    flex: none;
+    min-width: 44px;
+  }
+  /* On a narrow phone the button is its icon: beside the row's other actions its word does not fit. */
+  @media (max-width: 420px) {
+    .sheet-peek-row .peek-results span {
+      display: none;
+    }
+  }
   .sheet-peek-row .btn.chip.problem {
     flex: none;
     display: inline-flex;

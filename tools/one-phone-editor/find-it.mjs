@@ -175,7 +175,11 @@ for (const width of [360, 390]) {
     // With a piece selected the peek row holds only Edit and Duplicate (user 2026-12-07, N490): Esc clears the
     // selection, which brings back "Add a piece to the project".
     const add = row.getByRole('button', { name: 'Add a piece to the project' });
-    if (!(await add.isVisible().catch(() => false))) await page.keyboard.press('Escape');
+    // An open sheet shows the panel's own Add a piece instead (one Add control at a time): collapse it first.
+    if (!(await add.isVisible().catch(() => false))) {
+      await page.keyboard.press('Escape');
+      await sheetTo(page, 'Collapsed');
+    }
     await add.click();
     const dlg = page.getByRole('dialog', { name: 'Add a piece' });
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Chest of drawers');

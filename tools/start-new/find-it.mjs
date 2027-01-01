@@ -81,6 +81,14 @@ try {
     check('Fill a wall: suggestions body has no sideways scroll', await noSideScroll(dlg));
     await page.screenshot({ path: `${out}/wall-cards-${width}.png` });
     await dlg.getByRole('button', { name: 'Cancel', exact: true }).click();
+    // Changed answers are asked about before they go (unsaved-change guard, N648).
+    const ask = page.getByRole('dialog', { name: 'Confirm' });
+    check(
+      'Fill a wall: Cancel with a typed width asks "Discard the answers?"',
+      await ask.getByText('Discard the answers?').isVisible(),
+    );
+    await ask.getByRole('button', { name: 'Discard', exact: true }).click();
+    await dlg.waitFor({ state: 'hidden' });
 
     // Fill the room.
     start = await startNew();
@@ -174,9 +182,16 @@ try {
     await dlg.getByRole('button', { name: 'Use this mix' }).first().click();
     await dlg.waitFor({ state: 'hidden' });
     check('Fill the room: Use this mix closes the dialog', true);
+    await page.waitForTimeout(500);
+    check(
+      'Fill the room: Use this mix asks nothing about discarding the used answers',
+      !(await page.getByRole('dialog', { name: 'Confirm' }).isVisible()),
+    );
     await page.locator('summary[aria-label="More"]').click();
     await page.getByRole('button', { name: /^Fill the room…/ }).click();
     dlg = page.getByRole('dialog', { name: 'Fill the room' });
+    // The dialog loads on demand: wait for its first step before reading it.
+    await dlg.getByText(/This project’s room/).waitFor();
     check(
       "Fill the room: a project's room Walls step shows Depth and Tall cabinet depth",
       (await dlg.getByText(/This project’s room/).isVisible()) &&
