@@ -19,13 +19,14 @@ and verifies the result itself (how-to: `docs/orchestration-tutorial.md`). These
 6. **Pick the agent by task:** `bug-hunter`/`bug-fixer`, `security-scanner`/`vulnerability-fixer`,
    `dependency-auditor`/`dependency-updater`, `dead-code-hunter`/`dead-code-remover`, `reuse-hunter`/`reuse-fixer`
    (through the `health-*` skills, which show the report and fix only the priorities the user approves);
-   `test-writer`, `accessibility-tester`, `mobile-responsiveness-tester`/`mobile-fixes-implementer`,
-   `performance-optimizer`, `code-reviewer`, `problem-investigator`, `typescript-types-specialist`, `technical-writer`,
-   `deployment-engineer` (GitHub Actions), `supabase-auditor`/`supabase-fixer`/`database-architect` (`supabase/` only),
-   `code-structure-refactorer` (only when the user asks for a refactor, ADR-016), `meta-agent-v3` and `skill-builder-v2`
-   (new agents and skills). Second opinions and narrow reviews come from the `ecc-*` agents (everything-claude-code,
-   user 2026-11-26, N383): `ecc-typescript-reviewer`, `ecc-react-reviewer`, `ecc-code-reviewer`, `ecc-silent-failure-hunter`, `ecc-type-design-analyzer`, `ecc-pr-test-analyzer`, `ecc-comment-analyzer`, `ecc-code-simplifier`, `ecc-build-error-resolver`, `ecc-react-build-resolver`, `ecc-performance-optimizer`, `ecc-a11y-architect`, `ecc-planner`, `ecc-code-explorer`. On a name clash the kit agent and the repo skill stay the default; an `ecc-*`
-   agent runs only when delegated by name.
+   `tdd-guide` (tests), `debugger`, `mobile-responsiveness-tester`/`mobile-fixes-implementer`,
+   `performance-optimizer`, `code-reviewer`, `typescript-pro`, `technical-writer`, `deployment-engineer` (GitHub
+   Actions), `database-architect`/`database-reviewer` (`supabase/` only), `meta-agent-v3` and `skill-builder-v2` (new
+   agents and skills). Narrow reviews come from the `ecc-*` agents: `ecc-typescript-reviewer`, `ecc-react-reviewer`,
+   `ecc-silent-failure-hunter`, `ecc-type-design-analyzer`, `ecc-pr-test-analyzer`, `ecc-comment-analyzer`,
+   `ecc-code-simplifier`, `ecc-build-error-resolver`, `ecc-a11y-architect`. One agent per task kind (user 2027-01-01:
+   "remove the ones that do the same task but are less efficient"; duplicates came from the 2026-12-30 ai-config sync).
+   An `ecc-*` agent runs only when delegated by name.
 7. **Not adopted from the kit:** the library-first rule (new dependencies follow _Engineering conventions_), `/push`
    after every task (pushes follow _Git_), Beads and Gastown tracking (the backlog and gaps ledgers are the trackers),
    SpecKit (ADRs cover specs) and the kit's MCP configuration.

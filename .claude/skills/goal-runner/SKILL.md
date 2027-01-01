@@ -189,7 +189,7 @@ Why the goal exists, the files involved, the hard rules that apply.
 
 1. C1: Types pass.
    - Command: `pnpm typecheck`
-   - Fix agent: typescript-types-specialist
+   - Fix agent: typescript-pro
 2. C2: No open review issues.
    - Evidence: the reviewer's findings list is empty, or every finding is fixed and re-reviewed.
    - Fix agent: bug-fixer
