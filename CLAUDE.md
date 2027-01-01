@@ -60,7 +60,7 @@ each check runs (_Verify before done_); the full table runs on request (`verify`
 | Type-check    | `pnpm typecheck`                                 | Sandbox |
 | Related tests | `pnpm exec vitest related --run <changed files>` | Sandbox |
 | Test          | `pnpm test` (the full suite)                     | CI      |
-| Build         | `pnpm build`                                     | Sandbox |
+| Build         | `pnpm build:ci` (types come from Type-check)     | Sandbox |
 | Docs check    | `pnpm docs:check`                                | Sandbox |
 
 After a change to `src/android`, `android/` or `packages/android-bridge` (CI: `android.yml`): `pnpm android:web`,
@@ -84,7 +84,7 @@ when asked for one of them, read `docs/wiki/checks-and-hooks.md` (fuzz, `catalog
 ## Verify before done
 
 Run these before saying work is done: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`,
-`pnpm exec vitest related --run <changed files>`, `pnpm build`, `pnpm docs:check` in the sandbox; CI runs the
+`pnpm exec vitest related --run <changed files>`, `pnpm build:ci`, `pnpm docs:check` in the sandbox; CI runs the
 rest, only what the change affects. `pnpm lint` and `pnpm format` run before every push in every mode, burst included. Healthy output: every command
 exits 0, read from the command's own exit code, never through a pipe. Goal runs never run or trigger end-to-end checks.
 Before reporting the full suite as passed, checking a bundle budget, live-verifying or starting a goal run, read

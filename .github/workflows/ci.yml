@@ -234,22 +234,19 @@ jobs:
 
       # N659 (replaces ADR-201's core-only rule): the tests whose imports reach a changed file.
       # A24-015: the tests that read source files instead of importing them (layer, network and dead-code scans) are not
-      # found by `--changed`, so every test that reads files runs too.
-      - name: test (related to the change)
+      # reached by imports, so every test that reads files is named too. One pass, so no test runs twice.
+      - name: test (related to the change, and source scans)
         if: ${{ !cancelled() && steps.tests.outputs.scope == 'changed' }}
         env:
           BASE: ${{ steps.tests.outputs.base }}
-        run: pnpm test --changed "$BASE" --passWithNoTests
-
-      - name: test (source scans)
-        if: ${{ !cancelled() && steps.tests.outputs.scope == 'changed' }}
         run: |
+          mapfile -d '' changed < <(git diff --name-only --no-renames --diff-filter=d -z "$BASE" HEAD)
           # BEGIN source-scan selection
           scans=$(grep -rlE 'readFileSync|readdirSync|helpers/sourceFiles|import\.meta\.glob|\?raw' \
             tests packages/*/tests --include='*.test.ts' --include='*.test.tsx' --exclude-dir=find-it)
           # END source-scan selection
           test -n "$scans"
-          pnpm test $scans
+          pnpm exec vitest related "${changed[@]}" $scans --run --passWithNoTests
 
       # Fail closed: everything unless the step above said none or changed.
       - name: test

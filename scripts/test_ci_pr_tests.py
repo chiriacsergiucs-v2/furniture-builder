@@ -15,12 +15,13 @@ class PullRequestTestsTest(unittest.TestCase):
         text = CI.read_text()
         self.assertIn("run: node scripts/ci-test-scope.mjs | tee -a \"$GITHUB_OUTPUT\"", text)
         self.assertIn("steps.tests.outputs.scope != 'none' && steps.tests.outputs.scope != 'changed' }}\n        run: pnpm test\n", text)
-        self.assertRegex(text, r"--changed[^\n]*--passWithNoTests")
+        self.assertIn('vitest related "${changed[@]}" $scans --run --passWithNoTests', text)
+        self.assertIn('git diff --name-only --no-renames --diff-filter=d -z "$BASE" HEAD', text)
         self.assertRegex(text, r"run: pnpm test\n")
         self.assertNotIn("--shard", text)
 
-    def test_source_scan_tests_run_beside_changed(self):
-        # A24-015: `--changed` follows imports only, so the scans are selected by what they read.
+    def test_source_scan_tests_run_with_the_related_ones(self):
+        # A24-015: `related` follows imports only, so the scans are selected by what they read.
         root = CI.parent.parent.parent
         out = subprocess.run(
             ["bash", "-ec", block_of("source-scan selection") + '\nprintf "%s\\n" $scans'],
