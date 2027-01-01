@@ -8736,7 +8736,13 @@ select,
   top: max(var(--s-2), env(safe-area-inset-top));
   left: var(--s-2);
   z-index: 100;
+  min-height: var(--control-h);
   transform: translateY(-200%);
+}
+@media (pointer: coarse) {
+  .skip-link {
+    min-height: 44px;
+  }
 }
 .skip-link:focus {
   transform: none;
